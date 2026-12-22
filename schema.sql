@@ -1,4 +1,4 @@
-﻿-- VortexChat Database Schema (PostgreSQL / Supabase)
+-- VortexChat Database Schema (PostgreSQL / Supabase)
 -- Auth + friends + DMs + calls
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";

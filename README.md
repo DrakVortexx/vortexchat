@@ -1,4 +1,4 @@
-﻿# VortexChat
+# VortexChat
 
 Simple Node.js chat app with sign up/login, friend requests, DMs, and call signaling (voice/video via WebRTC when supported).
 
