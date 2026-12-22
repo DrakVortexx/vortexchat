@@ -560,8 +560,8 @@ app.get("*", function (_req, res) {
   res.sendFile(path.join(__dirname, "index.html"));
 });
 
-server.listen(PORT, function () {
-  console.log("VortexChat running on http://localhost:" + PORT);
+server.listen(PORT, "0.0.0.0", function () {
+  console.log("VortexChat running on port " + PORT);
 });
 
 process.on("SIGINT", async function () {
