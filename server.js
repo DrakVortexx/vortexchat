@@ -133,6 +133,13 @@ app.get("/api/health", function (_req, res) {
   res.json({ ok: true });
 });
 
+function dbErrorMessage(err, fallback) {
+  if (err && err.code === "P2021") return "Database tables missing. Run npm run db:push.";
+  if (err && err.code === "P2002") return "That value is already taken.";
+  if (err && err.message && /does not exist/i.test(err.message)) return "Database schema not set up. Run npm run db:push.";
+  return fallback;
+}
+
 app.post("/api/auth/signup", async function (req, res) {
   try {
     var username = cleanUsername(req.body && req.body.username);
@@ -160,7 +167,7 @@ app.post("/api/auth/signup", async function (req, res) {
     res.json({ user: safeUser(user) });
   } catch (err) {
     console.error("signup error", err);
-    res.status(500).json({ error: "Failed to sign up." });
+    res.status(500).json({ error: dbErrorMessage(err, "Failed to sign up.") });
   }
 });
 
