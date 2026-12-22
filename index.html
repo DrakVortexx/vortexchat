@@ -1,0 +1,492 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VortexChat</title>
+  <link rel="icon" href="/logo.png" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-2: #121a2f;
+      --panel: #151d33;
+      --panel-2: #1b2540;
+      --text: #e8ecf7;
+      --muted: #9aa6c3;
+      --accent: #6ee7b7;
+      --accent-2: #38bdf8;
+      --border: #26304d;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, #1e2b55 0%, transparent 60%),
+        radial-gradient(900px 500px at 100% 0%, #163a4a 0%, transparent 55%),
+        var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .app {
+      width: min(1100px, 100%);
+      height: min(760px, calc(100vh - 48px));
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      background: rgba(21, 29, 51, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+      backdrop-filter: blur(6px);
+    }
+    .sidebar {
+      background: linear-gradient(180deg, #121a30 0%, #10172a 100%);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 4px;
+    }
+    .brand img {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: #0f172a; object-fit: cover;
+    }
+    .brand h1 {
+      font-size: 20px; margin: 0; letter-spacing: 0.2px;
+    }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--muted);
+      margin: 8px 6px;
+    }
+    .channel {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid #2a365a;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .hash {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 16px;
+      line-height: 1;
+    }
+    .meta {
+      margin-top: auto;
+      padding: 14px 12px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .meta strong { color: var(--text); font-weight: 600; }
+    .status-dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .status-dot.ok { background: #34d399; }
+    .status-dot.bad { background: #f87171; }
+
+    .chat {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: linear-gradient(180deg, rgba(21,29,51,0.5), rgba(11,16,32,0.2));
+    }
+    .chat-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(16, 23, 42, 0.55);
+    }
+    .chat-header h2 {
+      margin: 0;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .chat-header .sub {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+    .pill {
+      font-size: 11px;
+      color: #c7f9e5;
+      background: rgba(110, 231, 183, 0.12);
+      border: 1px solid rgba(110, 231, 183, 0.25);
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+    }
+    .empty {
+      margin: auto;
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 20px;
+      line-height: 1.6;
+    }
+    .empty .big { font-size: 28px; margin-bottom: 8px; color: #cbd5e1; }
+    .msg {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .avatar {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: #24304f;
+      flex: 0 0 auto;
+      object-fit: cover;
+      border: 1px solid #2d3a5e;
+    }
+    .msg-body { min-width: 0; }
+    .msg-top {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 3px;
+    }
+    .name { font-weight: 600; font-size: 14px; }
+    .time { color: var(--muted); font-size: 11px; }
+    .content {
+      color: #dbe4f7;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    .composer {
+      padding: 16px 18px 18px;
+      border-top: 1px solid var(--border);
+      background: rgba(16, 23, 42, 0.7);
+    }
+    .composer form {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .input {
+      flex: 1;
+      min-width: 0;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid #2a365a;
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input:focus {
+      border-color: #4f7dd9;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+    }
+    .input::placeholder { color: #7080a3; }
+    .send {
+      background: linear-gradient(135deg, #34d399, #38bdf8);
+      color: #052016;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: filter 0.15s, transform 0.02s;
+      white-space: nowrap;
+    }
+    .send:hover { filter: brightness(1.05); }
+    .send:active { transform: translateY(1px); }
+    .send:disabled { opacity: 0.6; cursor: not-allowed; }
+    .error {
+      margin-top: 10px;
+      color: #fecaca;
+      font-size: 12px;
+      min-height: 16px;
+    }
+    @media (max-width: 800px) {
+      body { padding: 0; }
+      .app {
+        height: 100vh;
+        max-height: none;
+        border-radius: 0;
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+      }
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 14px 16px;
+        gap: 10px;
+      }
+      .meta { display: none; }
+      .messages { padding: 16px; }
+      .composer { padding: 12px 14px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="/logo.png" alt="VortexChat logo" />
+        <div>
+          <h1>VortexChat</h1>
+          <p>Node.js + Socket.IO</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Text Channel</div>
+        <div class="channel"><span class="hash">#</span><span id="channelName">general</span></div>
+      </div>
+
+      <div class="meta">
+        <div><span id="statusDot" class="status-dot"></span><span id="statusText">Connecting...</span></div>
+        <div style="margin-top:8px;">Signed in as <strong id="profileName">...</strong></div>
+        <div style="margin-top:6px;color:#7f8bad;">Messages are stored in Postgres via Prisma.</div>
+      </div>
+    </aside>
+
+    <main class="chat">
+      <header class="chat-header">
+        <div>
+          <h2><span style="color:var(--accent)">#</span> <span id="headerChannel">general</span></h2>
+          <div class="sub" id="serverName">Loading workspace...</div>
+        </div>
+        <div class="pill">Realtime</div>
+      </header>
+
+      <div id="messages" class="messages" aria-live="polite">
+        <div class="empty">
+          <div class="big">#general</div>
+          <div>Loading messages...</div>
+        </div>
+      </div>
+
+      <div class="composer">
+        <form id="messageForm">
+          <input id="messageInput" class="input" type="text" placeholder="Message #general" autocomplete="off" maxlength="2000" />
+          <button id="sendBtn" class="send" type="submit">Send</button>
+        </form>
+        <div id="error" class="error"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const state = { profile: null, server: null, channel: null, member: null, ready: false };
+
+    const messagesEl = document.getElementById('messages');
+    const form = document.getElementById('messageForm');
+    const input = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const errorEl = document.getElementById('error');
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+
+    function setStatus(text, mode) {
+      statusText.textContent = text;
+      statusDot.className = 'status-dot ' + (mode || '');
+    }
+
+    function setError(msg) {
+      errorEl.textContent = msg || '';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatTime(iso) {
+      try {
+        const d = new Date(iso);
+        return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      } catch { return ''; }
+    }
+
+    function renderMessages(list) {
+      if (!list.length) {
+        messagesEl.innerHTML = '<div class="empty"><div class="big">#' + escapeHtml(state.channel?.name || 'general') + '</div><div>No messages yet. Say hello.</div></div>';
+        return;
+      }
+      messagesEl.innerHTML = list.map(m => {
+        const name = m.member?.name || 'Unknown';
+        const img = m.member?.imageUrl || '';
+        return '<div class="msg">' +
+          '<img class="avatar" src="' + escapeHtml(img) + '" alt="" onerror="this.style.visibility=\'hidden\'" />' +
+          '<div class="msg-body">' +
+            '<div class="msg-top">' +
+              '<span class="name">' + escapeHtml(name) + '</span>' +
+              '<span class="time">' + escapeHtml(formatTime(m.createdAt)) + '</span>' +
+            '</div>' +
+            '<div class="content">' + escapeHtml(m.content) + '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function appendMessage(m) {
+      const empty = messagesEl.querySelector('.empty');
+      if (empty) messagesEl.innerHTML = '';
+      const wrap = document.createElement('div');
+      const name = m.member?.name || 'Unknown';
+      const img = m.member?.imageUrl || '';
+      wrap.className = 'msg';
+      wrap.innerHTML =
+        '<img class="avatar" src="' + escapeHtml(img) + '" alt="" onerror="this.style.visibility=\'hidden\'" />' +
+        '<div class="msg-body">' +
+          '<div class="msg-top">' +
+            '<span class="name">' + escapeHtml(name) + '</span>' +
+            '<span class="time">' + escapeHtml(formatTime(m.createdAt)) + '</span>' +
+          '</div>' +
+          '<div class="content">' + escapeHtml(m.content) + '</div>' +
+        '</div>';
+      messagesEl.appendChild(wrap);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    async function loadBootstrap() {
+      const res = await fetch('/api/bootstrap');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Bootstrap failed');
+      state.profile = data.profile;
+      state.server = data.server;
+      state.channel = data.channel;
+      state.member = data.member;
+      state.ready = true;
+
+      document.getElementById('profileName').textContent = data.profile.name;
+      document.getElementById('channelName').textContent = data.channel.name;
+      document.getElementById('headerChannel').textContent = data.channel.name;
+      document.getElementById('serverName').textContent = data.server.name + ' / #' + data.channel.name;
+      input.placeholder = 'Message #' + data.channel.name;
+      document.title = '#' + data.channel.name + ' · VortexChat';
+    }
+
+    async function loadMessages() {
+      const res = await fetch('/api/messages?channelId=' + encodeURIComponent(state.channel.id));
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to load messages');
+      renderMessages(data);
+    }
+
+    async function sendMessage(content) {
+      const res = await fetch('/api/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          channelId: state.channel.id,
+          memberId: state.member.id,
+          content
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Failed to send message');
+      return data;
+    }
+
+    const socket = io();
+    socket.on('connect', () => {
+      setStatus('Connected', 'ok');
+      if (state.channel) socket.emit('channel:join', state.channel.id);
+    });
+    socket.on('disconnect', () => setStatus('Disconnected', 'bad'));
+    socket.on('connect_error', () => setStatus('Connection error', 'bad'));
+    socket.on('message:new', (msg) => {
+      if (!state.channel || msg.channelId !== state.channel.id) return;
+      // avoid duplicate if we already appended optimistically by id
+      if (messagesEl.querySelector('[data-id="' + CSS.escape(msg.id) + '"]')) return;
+      appendMessage(msg);
+      // tag last appended
+      const last = messagesEl.lastElementChild;
+      if (last) last.setAttribute('data-id', msg.id);
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setError('');
+      const content = input.value.trim();
+      if (!content || !state.ready) return;
+      sendBtn.disabled = true;
+      try {
+        const msg = await sendMessage(content);
+        input.value = '';
+        // append immediately for sender; socket may also echo
+        if (!messagesEl.querySelector('[data-id="' + CSS.escape(msg.id) + '"]')) {
+          appendMessage(msg);
+          const last = messagesEl.lastElementChild;
+          if (last) last.setAttribute('data-id', msg.id);
+        }
+      } catch (err) {
+        setError(err.message || 'Something went wrong');
+      } finally {
+        sendBtn.disabled = false;
+        input.focus();
+      }
+    });
+
+    (async function init() {
+      try {
+        setStatus('Connecting...', '');
+        await loadBootstrap();
+        socket.emit('channel:join', state.channel.id);
+        await loadMessages();
+        setStatus('Connected', 'ok');
+        input.focus();
+      } catch (err) {
+        console.error(err);
+        setStatus('Setup needed', 'bad');
+        setError(err.message || 'Failed to initialize');
+        messagesEl.innerHTML = '<div class="empty"><div class="big">Setup required</div><div>Check your <code>DATABASE_URL</code> in <code>.env</code> and run <code>npm run db:push</code> (or apply <code>schema.sql</code>).</div></div>';
+      }
+    })();
+  </script>
+</body>
+</html>
