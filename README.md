@@ -1,4 +1,4 @@
-﻿# VortexChat
+# VortexChat
 
 Simple real-time chat app built with Node.js, Express, Socket.IO, and Prisma (PostgreSQL).
 

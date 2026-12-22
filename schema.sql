@@ -1,4 +1,4 @@
-﻿-- VortexChat Database Schema (PostgreSQL / Supabase)
+-- VortexChat Database Schema (PostgreSQL / Supabase)
 -- Use this to bootstrap the database without Prisma.
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
