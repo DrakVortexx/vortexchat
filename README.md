@@ -1,40 +1,34 @@
-# VortexChat
+﻿# VortexChat
 
-Simple real-time chat app built with Node.js, Express, Socket.IO, and Prisma (PostgreSQL).
+Simple Node.js chat app with sign up/login, friend requests, DMs, and call signaling (voice/video via WebRTC when supported).
 
-## Files
+## Features
+- Sign up / log in (session cookie, stored in DB)
+- Add friend by username
+- Accept/decline friend requests
+- Friend list -> open DM
+- Realtime DM updates via Socket.IO
+- Voice/video call request flow + WebRTC signaling (media works only on browsers that support WebRTC/getUserMedia)
 
-- `index.html` - chat UI
-- `server.js` - Express + Socket.IO server and API
-- `package.json` - Node.js project config/scripts
-- `schema.sql` - PostgreSQL schema (bootstrap without Prisma)
-- `prisma/schema.prisma` - Prisma schema (same data model)
+## Env vars
+Required:
+- `DATABASE_URL` = PostgreSQL connection string (Supabase/Postgres)
+
+Optional:
+- `PORT` (default `3000`)
+- `NODE_ENV` (`production` enables secure session cookies over HTTPS)
+
+See `.env.example`.
 
 ## Setup
-
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Create `.env` from `.env.example` and set `DATABASE_URL`.
-3. Create/update the database schema:
-   ```bash
-   npm run db:push
-   ```
-   (Or run `schema.sql` directly on your Postgres database.)
-4. Start the server:
-   ```bash
-   npm run dev
-   ```
-5. Open http://localhost:3000
-
-## How it works
-
-- On first load, the server bootstraps a default profile, server, and `#general` channel if they don't exist.
-- Messages are stored in Postgres via Prisma.
-- New messages are broadcast in realtime with Socket.IO.
+```bash
+npm install
+# set DATABASE_URL in .env
+npm run db:push
+npm run dev
+```
+Open http://localhost:3000
 
 ## Notes
-
-- This project uses a default local demo user (`vortex-default-user`) for simplicity.
-- For production, add real authentication and authorization.
+- The frontend uses ES5 + XHR + polling Socket.IO for better compatibility with older browsers (including Android 4.4 Chrome).
+- WebRTC voice/video is best-effort; Android 4.4 Chrome usually cannot do modern WebRTC media.

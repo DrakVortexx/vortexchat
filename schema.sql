@@ -1,105 +1,61 @@
--- VortexChat Database Schema (PostgreSQL / Supabase)
--- Use this to bootstrap the database without Prisma.
+﻿-- VortexChat Database Schema (PostgreSQL / Supabase)
+-- Auth + friends + DMs + calls
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
-CREATE TABLE IF NOT EXISTS "Profile" (
+CREATE TABLE IF NOT EXISTS "User" (
+  "id"           TEXT NOT NULL DEFAULT uuid_generate_v4(),
+  "username"     TEXT NOT NULL,
+  "passwordHash" TEXT NOT NULL,
+  "avatarUrl"    TEXT NOT NULL,
+  "createdAt"    TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "User_pkey" PRIMARY KEY ("id")
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "User_username_key" ON "User"("username");
+
+CREATE TABLE IF NOT EXISTS "Session" (
   "id"        TEXT NOT NULL DEFAULT uuid_generate_v4(),
+  "token"     TEXT NOT NULL,
   "userId"    TEXT NOT NULL,
-  "name"      TEXT NOT NULL,
-  "imageUrl"  TEXT NOT NULL,
-  "email"     TEXT NOT NULL,
   "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT "Profile_pkey" PRIMARY KEY ("id")
+  CONSTRAINT "Session_pkey" PRIMARY KEY ("id")
 );
-CREATE UNIQUE INDEX IF NOT EXISTS "Profile_userId_key" ON "Profile"("userId");
-
-CREATE TABLE IF NOT EXISTS "Server" (
-  "id"         TEXT NOT NULL DEFAULT uuid_generate_v4(),
-  "name"       TEXT NOT NULL,
-  "imageUrl"   TEXT NOT NULL,
-  "inviteCode" TEXT NOT NULL,
-  "profileId"  TEXT NOT NULL,
-  "isGroup"    BOOLEAN NOT NULL DEFAULT true,
-  "createdAt"  TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updatedAt"  TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT "Server_pkey" PRIMARY KEY ("id")
-);
-CREATE UNIQUE INDEX IF NOT EXISTS "Server_inviteCode_key" ON "Server"("inviteCode");
-CREATE INDEX IF NOT EXISTS "Server_profileId_idx" ON "Server"("profileId");
-
-CREATE TABLE IF NOT EXISTS "Member" (
-  "id"        TEXT NOT NULL DEFAULT uuid_generate_v4(),
-  "role"      TEXT NOT NULL DEFAULT 'GUEST',
-  "profileId" TEXT NOT NULL,
-  "serverId"  TEXT,
-  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT "Member_pkey" PRIMARY KEY ("id")
-);
-CREATE INDEX IF NOT EXISTS "Member_profileId_idx" ON "Member"("profileId");
-CREATE INDEX IF NOT EXISTS "Member_serverId_idx" ON "Member"("serverId");
-
-CREATE TABLE IF NOT EXISTS "Channel" (
-  "id"        TEXT NOT NULL DEFAULT uuid_generate_v4(),
-  "name"      TEXT NOT NULL,
-  "type"      TEXT NOT NULL DEFAULT 'TEXT',
-  "profileId" TEXT NOT NULL,
-  "serverId"  TEXT,
-  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT "Channel_pkey" PRIMARY KEY ("id")
-);
-CREATE INDEX IF NOT EXISTS "Channel_profileId_idx" ON "Channel"("profileId");
-CREATE INDEX IF NOT EXISTS "Channel_serverId_idx" ON "Channel"("serverId");
-
-CREATE TABLE IF NOT EXISTS "Message" (
-  "id"        TEXT NOT NULL DEFAULT uuid_generate_v4(),
-  "content"   TEXT NOT NULL,
-  "fileUrl"   TEXT,
-  "memberId"  TEXT NOT NULL,
-  "channelId" TEXT NOT NULL,
-  "deleted"   BOOLEAN NOT NULL DEFAULT false,
-  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT "Message_pkey" PRIMARY KEY ("id")
-);
-CREATE INDEX IF NOT EXISTS "Message_memberId_idx" ON "Message"("memberId");
-CREATE INDEX IF NOT EXISTS "Message_channelId_idx" ON "Message"("channelId");
-
-CREATE TABLE IF NOT EXISTS "Conversation" (
-  "id"          TEXT NOT NULL DEFAULT uuid_generate_v4(),
-  "memberOneId" TEXT NOT NULL,
-  "memberTwoId" TEXT NOT NULL,
-  CONSTRAINT "Conversation_pkey" PRIMARY KEY ("id")
-);
-CREATE UNIQUE INDEX IF NOT EXISTS "Conversation_memberOneId_memberTwoId_key" ON "Conversation"("memberOneId", "memberTwoId");
-CREATE INDEX IF NOT EXISTS "Conversation_memberTwoId_idx" ON "Conversation"("memberTwoId");
-
-CREATE TABLE IF NOT EXISTS "DirectMessage" (
-  "id"             TEXT NOT NULL DEFAULT uuid_generate_v4(),
-  "content"        TEXT NOT NULL,
-  "fileUrl"        TEXT,
-  "memberId"       TEXT NOT NULL,
-  "conversationId" TEXT NOT NULL,
-  "deleted"        BOOLEAN NOT NULL DEFAULT false,
-  "createdAt"      TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updatedAt"      TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT "DirectMessage_pkey" PRIMARY KEY ("id")
-);
-CREATE INDEX IF NOT EXISTS "DirectMessage_memberId_idx" ON "DirectMessage"("memberId");
-CREATE INDEX IF NOT EXISTS "DirectMessage_conversationId_idx" ON "DirectMessage"("conversationId");
+CREATE UNIQUE INDEX IF NOT EXISTS "Session_token_key" ON "Session"("token");
+CREATE INDEX IF NOT EXISTS "Session_userId_idx" ON "Session"("userId");
 
 CREATE TABLE IF NOT EXISTS "Friend" (
-  "id"        TEXT NOT NULL DEFAULT uuid_generate_v4(),
-  "userId"    TEXT NOT NULL,
-  "friendId"  TEXT NOT NULL,
-  "status"    TEXT NOT NULL DEFAULT 'pending',
-  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "id"         TEXT NOT NULL DEFAULT uuid_generate_v4(),
+  "fromUserId" TEXT NOT NULL,
+  "toUserId"   TEXT NOT NULL,
+  "status"     TEXT NOT NULL DEFAULT 'pending',
+  "createdAt"  TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updatedAt"  TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT "Friend_pkey" PRIMARY KEY ("id")
 );
-CREATE UNIQUE INDEX IF NOT EXISTS "Friend_userId_friendId_key" ON "Friend"("userId", "friendId");
-CREATE INDEX IF NOT EXISTS "Friend_userId_idx" ON "Friend"("userId");
-CREATE INDEX IF NOT EXISTS "Friend_friendId_idx" ON "Friend"("friendId");
+CREATE UNIQUE INDEX IF NOT EXISTS "Friend_fromUserId_toUserId_key" ON "Friend"("fromUserId", "toUserId");
+CREATE INDEX IF NOT EXISTS "Friend_fromUserId_idx" ON "Friend"("fromUserId");
+CREATE INDEX IF NOT EXISTS "Friend_toUserId_idx" ON "Friend"("toUserId");
+
+CREATE TABLE IF NOT EXISTS "DirectMessage" (
+  "id"         TEXT NOT NULL DEFAULT uuid_generate_v4(),
+  "fromUserId" TEXT NOT NULL,
+  "toUserId"   TEXT NOT NULL,
+  "content"    TEXT NOT NULL,
+  "createdAt"  TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "DirectMessage_pkey" PRIMARY KEY ("id")
+);
+CREATE INDEX IF NOT EXISTS "DirectMessage_fromUserId_idx" ON "DirectMessage"("fromUserId");
+CREATE INDEX IF NOT EXISTS "DirectMessage_toUserId_idx" ON "DirectMessage"("toUserId");
+
+CREATE TABLE IF NOT EXISTS "Call" (
+  "id"         TEXT NOT NULL DEFAULT uuid_generate_v4(),
+  "fromUserId" TEXT NOT NULL,
+  "toUserId"   TEXT NOT NULL,
+  "type"       TEXT NOT NULL,
+  "status"     TEXT NOT NULL DEFAULT 'ringing',
+  "createdAt"  TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updatedAt"  TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "Call_pkey" PRIMARY KEY ("id")
+);
+CREATE INDEX IF NOT EXISTS "Call_fromUserId_idx" ON "Call"("fromUserId");
+CREATE INDEX IF NOT EXISTS "Call_toUserId_idx" ON "Call"("toUserId");

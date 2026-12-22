@@ -8,529 +8,609 @@
   <style>
     * { -webkit-box-sizing: border-box; box-sizing: border-box; }
     html, body { height: 100%; }
-    body {
-      margin: 0;
-      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-      color: #e8ecf7;
-      background: #0b1020;
-      min-height: 100%;
-      padding: 16px;
-    }
-    .app {
-      width: 100%;
-      max-width: 1100px;
-      height: 92%;
-      min-height: 520px;
-      margin: 0 auto;
-      background: #151d33;
-      border: 1px solid #26304d;
-      border-radius: 14px;
-      overflow: hidden;
-    }
-    .sidebar {
-      float: left;
-      width: 280px;
-      height: 100%;
-      background: #121a30;
-      border-right: 1px solid #26304d;
-      padding: 18px 16px;
-      overflow-y: auto;
-    }
-    .chat {
-      margin-left: 280px;
-      height: 100%;
-      position: relative;
-      background: #11182b;
-    }
-    .brand {
-      margin-bottom: 18px;
-      min-height: 44px;
-    }
-    .brand img {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: #0f172a;
-      vertical-align: middle;
-      margin-right: 10px;
-      border: 0;
-    }
+    body { margin: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; color: #e8ecf7; background: #0b1020; min-height: 100%; }
+    .hidden { display: none !important; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .card { background: #151d33; border: 1px solid #26304d; border-radius: 14px; padding: 18px; }
+    .brand { margin-bottom: 16px; }
+    .brand img { width: 42px; height: 42px; border-radius: 10px; vertical-align: middle; margin-right: 10px; border:0; }
     .brand-text { display: inline-block; vertical-align: middle; }
-    .brand h1 {
-      font-size: 20px;
-      margin: 0;
-      color: #e8ecf7;
-    }
+    .brand h1 { margin: 0; font-size: 24px; color: #e8ecf7; }
     .brand p { margin: 2px 0 0; color: #9aa6c3; font-size: 12px; }
-    .section-title {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: #9aa6c3;
-      margin: 10px 4px 8px;
-    }
-    .channel {
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #1b2540;
-      border: 1px solid #2a365a;
-      color: #e8ecf7;
-      font-size: 14px;
-    }
-    .hash {
-      color: #6ee7b7;
-      font-weight: 700;
-      font-size: 16px;
-      margin-right: 8px;
-    }
-    .meta {
-      margin-top: 24px;
-      padding: 14px 8px 0;
-      border-top: 1px solid #26304d;
-      color: #9aa6c3;
-      font-size: 12px;
-      line-height: 1.6;
-    }
-    .meta strong { color: #e8ecf7; font-weight: 600; }
-    .status-dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #f59e0b;
-      margin-right: 6px;
-      vertical-align: middle;
-    }
-    .status-dot.ok { background: #34d399; }
-    .status-dot.bad { background: #f87171; }
-
-    .chat-header {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 72px;
-      padding: 16px 20px;
-      border-bottom: 1px solid #26304d;
-      background: #141c31;
-      overflow: hidden;
-    }
-    .chat-header-left { float: left; }
-    .chat-header-right { float: right; padding-top: 6px; }
-    .chat-header h2 {
-      margin: 0;
-      font-size: 18px;
-      color: #e8ecf7;
-    }
-    .chat-header .sub {
-      color: #9aa6c3;
-      font-size: 12px;
-      margin-top: 4px;
-    }
-    .pill {
-      font-size: 11px;
-      color: #c7f9e5;
-      background: #173a35;
-      border: 1px solid #245c4f;
-      padding: 6px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .messages {
-      position: absolute;
-      top: 72px;
-      left: 0;
-      right: 0;
-      bottom: 78px;
-      overflow-y: auto;
-      padding: 18px 20px;
-      -webkit-overflow-scrolling: touch;
-    }
-    .empty {
-      padding: 40px 20px;
-      text-align: center;
-      color: #9aa6c3;
-      line-height: 1.6;
-    }
-    .empty .big { font-size: 28px; margin-bottom: 8px; color: #cbd5e1; }
-    .msg {
-      margin-bottom: 14px;
-      clear: both;
-      overflow: hidden;
-    }
-    .avatar {
-      float: left;
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: #24304f;
-      margin-right: 12px;
-      border: 1px solid #2d3a5e;
-    }
-    .msg-body { margin-left: 48px; }
-    .msg-top { margin-bottom: 3px; }
-    .name { font-weight: 600; font-size: 14px; color: #e8ecf7; margin-right: 8px; }
-    .time { color: #9aa6c3; font-size: 11px; }
-    .content {
-      color: #dbe4f7;
-      font-size: 14px;
-      line-height: 1.5;
-      white-space: pre-wrap;
-      word-wrap: break-word;
-    }
-    .composer {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 78px;
-      padding: 14px 16px;
-      border-top: 1px solid #26304d;
-      background: #141c31;
-    }
-    .composer form { display: block; width: 100%; }
-    .input-wrap {
-      margin-right: 92px;
-    }
-    .input {
-      width: 100%;
-      height: 44px;
-      background: #0f172a;
-      color: #e8ecf7;
-      border: 1px solid #2a365a;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 14px;
-      outline: none;
-    }
+    .muted { color: #9aa6c3; }
+    .error { color: #fecaca; font-size: 13px; min-height: 18px; margin-top: 10px; }
+    .ok { color: #bbf7d0; font-size: 13px; min-height: 18px; margin-top: 10px; }
+    label { display: block; font-size: 13px; color: #cbd5e1; margin: 10px 0 6px; }
+    .input { width: 100%; height: 44px; background: #0f172a; color: #e8ecf7; border: 1px solid #2a365a; border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none; }
     .input:focus { border-color: #4f7dd9; }
-    .send {
-      float: right;
-      width: 80px;
-      height: 44px;
-      margin-top: -44px;
-      background: #34c9a3;
-      color: #052016;
-      border: none;
-      padding: 10px 10px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .send:disabled { opacity: 0.6; cursor: default; }
-    .error {
-      margin-top: 6px;
-      color: #fecaca;
-      font-size: 12px;
-      min-height: 14px;
-      clear: both;
-    }
+    .btn { display: inline-block; border: 0; border-radius: 10px; padding: 11px 16px; font-size: 14px; font-weight: 700; cursor: pointer; background: #34c9a3; color: #052016; }
+    .btn:disabled { opacity: 0.6; cursor: default; }
+    .btn.secondary { background: #24304f; color: #e8ecf7; border: 1px solid #34466f; }
+    .btn.danger { background: #7f1d1d; color: #fee2e2; border: 1px solid #991b1b; }
+    .btn.small { padding: 8px 10px; font-size: 12px; }
+    .link-btn { background: none; border: 0; color: #7dd3fc; cursor: pointer; padding: 0; font-size: 13px; text-decoration: underline; }
+    .auth-box { max-width: 420px; margin: 40px auto; }
+    .auth-actions { margin-top: 14px; }
+    .auth-actions .btn { width: 100%; }
+    .auth-switch { margin-top: 14px; font-size: 13px; color: #9aa6c3; text-align: center; }
+    .topbar { padding: 14px 16px; border-bottom: 1px solid #26304d; background: #121a30; overflow: hidden; }
+    .topbar-left { float: left; }
+    .topbar-right { float: right; padding-top: 4px; text-align: right; }
+    .topbar .who { font-size: 13px; color: #cbd5e1; margin-right: 10px; display: inline-block; vertical-align: middle; }
+    .avatar-sm { width: 28px; height: 28px; border-radius: 8px; vertical-align: middle; margin-right: 8px; background: #24304f; border: 1px solid #2d3a5e; }
+    .app-main { padding: 16px; }
+    .grid { overflow: hidden; }
+    .left-col { float: left; width: 320px; }
+    .right-col { margin-left: 336px; min-height: 420px; }
+    .panel { background: #151d33; border: 1px solid #26304d; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .panel h2 { margin: 0 0 10px; font-size: 16px; color: #e8ecf7; }
+    .panel h3 { margin: 0 0 8px; font-size: 13px; color: #9aa6c3; text-transform: uppercase; letter-spacing: 0.5px; }
+    .row { overflow: hidden; }
+    .add-row .input-wrap { margin-right: 110px; }
+    .add-row .btn { float: right; width: 100px; margin-top: -44px; height: 44px; }
+    .list-item { padding: 10px 10px; border: 1px solid #2a365a; background: #121a2f; border-radius: 10px; margin-bottom: 8px; overflow: hidden; cursor: pointer; }
+    .list-item:hover { background: #18213a; }
+    .list-item.static { cursor: default; }
+    .list-item .li-main { margin-left: 44px; padding-top: 2px; }
+    .list-item .li-name { font-size: 14px; color: #e8ecf7; font-weight: 600; }
+    .list-item .li-sub { font-size: 12px; color: #9aa6c3; margin-top: 2px; }
+    .list-item .li-actions { margin-top: 8px; }
+    .avatar { float: left; width: 34px; height: 34px; border-radius: 9px; background: #24304f; border: 1px solid #2d3a5e; }
+    .empty { color: #9aa6c3; font-size: 13px; padding: 10px 2px; }
+    .dm-header { overflow: hidden; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #26304d; }
+    .dm-header-left { float: left; }
+    .dm-header-right { float: right; }
+    .dm-title { font-size: 18px; margin: 0; color: #e8ecf7; }
+    .dm-sub { font-size: 12px; color: #9aa6c3; margin-top: 3px; }
+    .messages { height: 340px; overflow-y: auto; padding: 10px 4px; border: 1px solid #24304f; border-radius: 10px; background: #0f172a; margin-bottom: 10px; -webkit-overflow-scrolling: touch; }
+    .msg { margin-bottom: 12px; overflow: hidden; }
+    .msg .msg-body { margin-left: 44px; }
+    .msg .msg-top { margin-bottom: 2px; }
+    .msg .name { font-weight: 600; font-size: 13px; color: #e8ecf7; margin-right: 8px; }
+    .msg .time { color: #9aa6c3; font-size: 11px; }
+    .msg .content { color: #dbe4f7; font-size: 14px; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word; }
+    .composer { overflow: hidden; }
+    .composer .input-wrap { margin-right: 92px; }
+    .composer .btn { float: right; width: 80px; margin-top: -44px; height: 44px; }
+    .call-box { border: 1px solid #36507f; background: #13203a; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .call-box .call-title { font-weight: 700; color: #e8ecf7; margin-bottom: 4px; }
+    .call-box .call-sub { font-size: 12px; color: #9aa6c3; margin-bottom: 10px; }
+    .call-actions .btn { margin-right: 8px; margin-bottom: 6px; }
+    .video-wrap { margin-top: 10px; overflow: hidden; }
+    .video-panel { float: left; width: 48%; margin-right: 2%; margin-bottom: 8px; }
+    .video-panel video { width: 100%; background: #000; border-radius: 8px; min-height: 120px; }
+    .video-label { font-size: 11px; color: #9aa6c3; margin-bottom: 4px; }
+    .note { font-size: 12px; color: #9aa6c3; margin-top: 8px; line-height: 1.5; }
     @media (max-width: 800px) {
-      body { padding: 0; }
-      .app { height: 100%; min-height: 100%; border-radius: 0; border: 0; }
-      .sidebar {
-        float: none;
-        width: auto;
-        height: auto;
-        border-right: 0;
-        border-bottom: 1px solid #26304d;
-        padding: 12px 14px;
-      }
-      .meta { display: none; }
-      .chat { margin-left: 0; height: auto; min-height: 70%; position: relative; }
-      .chat-header { position: relative; height: auto; }
-      .chat-header-left, .chat-header-right { float: none; }
-      .chat-header-right { padding-top: 10px; }
-      .messages { position: relative; top: auto; bottom: auto; height: 55vh; }
-      .composer { position: relative; height: auto; }
+      .left-col { float: none; width: auto; }
+      .right-col { margin-left: 0; min-height: 0; }
+      .topbar-left, .topbar-right { float: none; }
+      .topbar-right { margin-top: 10px; text-align: left; }
+      .dm-header-left, .dm-header-right { float: none; }
+      .dm-header-right { margin-top: 10px; }
+      .video-panel { float: none; width: 100%; margin-right: 0; }
+      .messages { height: 45vh; }
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="sidebar">
+  <div id="authScreen" class="wrap">
+    <div class="auth-box card">
       <div class="brand">
-        <img src="/logo.png" alt="VortexChat logo" />
+        <img src="/logo.png" alt="VortexChat" />
         <div class="brand-text">
           <h1>VortexChat</h1>
-          <p>Node.js + Socket.IO</p>
+          <p>Sign up to start chatting</p>
         </div>
       </div>
-
-      <div>
-        <div class="section-title">Text Channel</div>
-        <div class="channel"><span class="hash">#</span><span id="channelName">general</span></div>
+      <div id="signupBox">
+        <h2 style="margin:0 0 6px;font-size:20px;">Create account</h2>
+        <p class="muted" style="margin:0 0 10px;font-size:13px;">Pick a username and password.</p>
+        <label for="signupUsername">Username</label>
+        <input id="signupUsername" class="input" type="text" autocomplete="off" maxlength="20" />
+        <label for="signupPassword">Password</label>
+        <input id="signupPassword" class="input" type="password" maxlength="100" />
+        <div class="auth-actions"><button id="signupBtn" class="btn" type="button">Sign up</button></div>
+        <div id="signupError" class="error"></div>
+        <div class="auth-switch">Already have an account? <button id="showLoginBtn" class="link-btn" type="button">Log in</button></div>
       </div>
-
-      <div class="meta">
-        <div><span id="statusDot" class="status-dot"></span><span id="statusText">Connecting...</span></div>
-        <div style="margin-top:8px;">Signed in as <strong id="profileName">...</strong></div>
-        <div style="margin-top:6px;color:#7f8bad;">Messages are stored in Postgres via Prisma.</div>
-      </div>
-    </div>
-
-    <div class="chat">
-      <div class="chat-header">
-        <div class="chat-header-left">
-          <h2><span style="color:#6ee7b7">#</span> <span id="headerChannel">general</span></h2>
-          <div class="sub" id="serverName">Loading workspace...</div>
-        </div>
-        <div class="chat-header-right">
-          <span class="pill">Realtime</span>
-        </div>
-      </div>
-
-      <div id="messages" class="messages" aria-live="polite">
-        <div class="empty">
-          <div class="big">#general</div>
-          <div>Loading messages...</div>
-        </div>
-      </div>
-
-      <div class="composer">
-        <form id="messageForm">
-          <div class="input-wrap">
-            <input id="messageInput" class="input" type="text" placeholder="Message #general" autocomplete="off" maxlength="2000" />
-          </div>
-          <button id="sendBtn" class="send" type="submit">Send</button>
-          <div id="error" class="error"></div>
-        </form>
+      <div id="loginBox" class="hidden">
+        <h2 style="margin:0 0 6px;font-size:20px;">Log in</h2>
+        <p class="muted" style="margin:0 0 10px;font-size:13px;">Welcome back.</p>
+        <label for="loginUsername">Username</label>
+        <input id="loginUsername" class="input" type="text" autocomplete="off" maxlength="20" />
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" class="input" type="password" maxlength="100" />
+        <div class="auth-actions"><button id="loginBtn" class="btn" type="button">Log in</button></div>
+        <div id="loginError" class="error"></div>
+        <div class="auth-switch">Need an account? <button id="showSignupBtn" class="link-btn" type="button">Sign up</button></div>
       </div>
     </div>
   </div>
 
+  <div id="appScreen" class="hidden">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="brand" style="margin:0;">
+          <img src="/logo.png" alt="VortexChat" style="width:34px;height:34px;" />
+          <div class="brand-text"><h1 style="font-size:20px;">VortexChat</h1></div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <img id="meAvatar" class="avatar-sm" src="" alt="" />
+        <span class="who">Signed in as <strong id="meName"></strong></span>
+        <button id="logoutBtn" class="btn secondary small" type="button">Log out</button>
+      </div>
+    </div>
+    <div class="app-main">
+      <div class="grid">
+        <div class="left-col">
+          <div class="panel">
+            <h2>Add friend</h2>
+            <div class="add-row row">
+              <div class="input-wrap"><input id="friendNameInput" class="input" type="text" placeholder="Type a username" autocomplete="off" maxlength="20" /></div>
+              <button id="addFriendBtn" class="btn" type="button">Add friend</button>
+            </div>
+            <div id="addFriendMsg" class="error"></div>
+          </div>
+          <div class="panel">
+            <h3>Friend requests</h3>
+            <div id="requestsList"><div class="empty">No pending requests.</div></div>
+          </div>
+          <div class="panel">
+            <h3>Friends</h3>
+            <div id="friendsList"><div class="empty">No friends yet.</div></div>
+          </div>
+        </div>
+        <div class="right-col">
+          <div class="panel" id="dmPanel">
+            <div id="dmEmpty" class="empty" style="padding:30px 10px;text-align:center;">Select a friend to open a DM.</div>
+            <div id="dmArea" class="hidden">
+              <div class="dm-header">
+                <div class="dm-header-left">
+                  <h2 class="dm-title" id="dmTitle">DM</h2>
+                  <div class="dm-sub" id="dmSub">Direct messages</div>
+                </div>
+                <div class="dm-header-right">
+                  <button id="voiceCallBtn" class="btn secondary small" type="button">Voice call</button>
+                  <button id="videoCallBtn" class="btn secondary small" type="button">Video call</button>
+                </div>
+              </div>
+              <div id="callBox" class="call-box hidden">
+                <div class="call-title" id="callTitle">Call</div>
+                <div class="call-sub" id="callSub"></div>
+                <div class="call-actions" id="callActions"></div>
+                <div id="videoWrap" class="video-wrap hidden">
+                  <div class="video-panel"><div class="video-label">You</div><video id="localVideo" autoplay playsinline muted></video></div>
+                  <div class="video-panel"><div class="video-label">Friend</div><video id="remoteVideo" autoplay playsinline></video></div>
+                  <div style="clear:both;"></div>
+                </div>
+                <div id="callNote" class="note"></div>
+              </div>
+              <div id="messages" class="messages"></div>
+              <div class="composer">
+                <div class="input-wrap"><input id="messageInput" class="input" type="text" placeholder="Type a message" autocomplete="off" maxlength="2000" /></div>
+                <button id="sendBtn" class="btn" type="button">Send</button>
+              </div>
+              <div id="dmError" class="error"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
   <script src="/socket.io/socket.io.js"></script>
   <script>
     (function () {
-      var state = { profile: null, server: null, channel: null, member: null, ready: false };
+      var me = null;
+      var friends = [];
+      var requests = [];
+      var activeFriend = null;
+      var activeCall = null;
+      var pc = null;
+      var localStream = null;
+      var pendingIce = [];
+      var socket = null;
 
-      var messagesEl = document.getElementById('messages');
-      var form = document.getElementById('messageForm');
-      var input = document.getElementById('messageInput');
-      var sendBtn = document.getElementById('sendBtn');
-      var errorEl = document.getElementById('error');
-      var statusDot = document.getElementById('statusDot');
-      var statusText = document.getElementById('statusText');
-
-      function setStatus(text, mode) {
-        statusText.innerHTML = escapeHtml(text);
-        statusDot.className = 'status-dot ' + (mode || '');
-      }
-
-      function setError(msg) {
-        errorEl.innerHTML = msg ? escapeHtml(msg) : '';
-      }
-
+      function $(id) { return document.getElementById(id); }
       function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       }
-
-      function formatTime(iso) {
-        try {
-          var d = new Date(iso);
-          var h = d.getHours();
-          var m = d.getMinutes();
-          var ampm = h >= 12 ? 'PM' : 'AM';
-          h = h % 12;
-          if (h === 0) h = 12;
-          return h + ':' + (m < 10 ? '0' + m : m) + ' ' + ampm;
-        } catch (e) {
-          return '';
-        }
-      }
+      function show(id) { var el = $(id); if (el) el.className = el.className.replace(/\bhidden\b/g, ' ').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, ''); }
+      function hide(id) { var el = $(id); if (el && !(/\bhidden\b/.test(el.className))) el.className = (el.className + ' hidden').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, ''); }
 
       function xhrJson(method, url, body, cb) {
         var xhr = new XMLHttpRequest();
         xhr.open(method, url, true);
         xhr.setRequestHeader('Accept', 'application/json');
-        if (body !== null && body !== undefined) {
-          xhr.setRequestHeader('Content-Type', 'application/json');
-        }
+        if (body !== null && body !== undefined) xhr.setRequestHeader('Content-Type', 'application/json');
         xhr.onreadystatechange = function () {
           if (xhr.readyState !== 4) return;
           var data = null;
           try { data = JSON.parse(xhr.responseText); } catch (e) { data = { error: 'Invalid server response' }; }
-          if (xhr.status >= 200 && xhr.status < 300) {
-            cb(null, data);
-          } else {
-            cb(new Error((data && data.error) || ('Request failed (' + xhr.status + ')')));
-          }
+          if (xhr.status >= 200 && xhr.status < 300) cb(null, data);
+          else cb(new Error((data && data.error) || ('Request failed (' + xhr.status + ')')));
         };
-        xhr.onerror = function () {
-          cb(new Error('Network error'));
-        };
-        try {
-          xhr.send(body !== null && body !== undefined ? JSON.stringify(body) : null);
-        } catch (e) {
-          cb(e);
-        }
+        xhr.onerror = function () { cb(new Error('Network error')); };
+        try { xhr.send(body !== null && body !== undefined ? JSON.stringify(body) : null); } catch (e) { cb(e); }
       }
+
+      function formatTime(iso) {
+        try {
+          var d = new Date(iso);
+          var h = d.getHours(); var m = d.getMinutes();
+          var ampm = h >= 12 ? 'PM' : 'AM';
+          h = h % 12; if (h === 0) h = 12;
+          return h + ':' + (m < 10 ? '0' + m : m) + ' ' + ampm;
+        } catch (e) { return ''; }
+      }
+
+      function showAuth() { show('authScreen'); hide('appScreen'); }
+      function showApp() {
+        hide('authScreen'); show('appScreen');
+        $('meName').innerHTML = escapeHtml(me.username);
+        $('meAvatar').src = me.avatarUrl || '';
+      }
+
+      function renderRequests() {
+        if (!requests || !requests.length) { $('requestsList').innerHTML = '<div class="empty">No pending requests.</div>'; return; }
+        var html = '';
+        for (var i = 0; i < requests.length; i++) {
+          var r = requests[i]; var u = r.fromUser || {};
+          html += '<div class="list-item static">' +
+            '<img class="avatar" src="' + escapeHtml(u.avatarUrl || '') + '" alt="" />' +
+            '<div class="li-main">' +
+              '<div class="li-name">' + escapeHtml(u.username || 'Unknown') + '</div>' +
+              '<div class="li-sub">wants to be your friend</div>' +
+              '<div class="li-actions">' +
+                '<button class="btn small" type="button" onclick="window.__vcRespondReq(\'' + escapeHtml(r.id) + '\',\'accept\')">Accept</button> ' +
+                '<button class="btn secondary small" type="button" onclick="window.__vcRespondReq(\'' + escapeHtml(r.id) + '\',\'decline\')">Decline</button>' +
+              '</div>' +
+            '</div></div>';
+        }
+        $('requestsList').innerHTML = html;
+      }
+
+      function renderFriends() {
+        if (!friends || !friends.length) { $('friendsList').innerHTML = '<div class="empty">No friends yet.</div>'; return; }
+        var html = '';
+        for (var i = 0; i < friends.length; i++) {
+          var f = friends[i]; var u = f.user || {};
+          var active = activeFriend && activeFriend.id === u.id;
+          html += '<div class="list-item" onclick="window.__vcOpenFriend(\'' + escapeHtml(u.id) + '\')" style="' + (active ? 'border-color:#4f7dd9;' : '') + '">' +
+            '<img class="avatar" src="' + escapeHtml(u.avatarUrl || '') + '" alt="" />' +
+            '<div class="li-main"><div class="li-name">' + escapeHtml(u.username || 'Unknown') + '</div>' +
+            '<div class="li-sub">Click to open DM</div></div></div>';
+        }
+        $('friendsList').innerHTML = html;
+      }
+
+      function loadRequests(cb) {
+        xhrJson('GET', '/api/friends/requests', null, function (err, data) {
+          if (err) return cb && cb(err);
+          requests = data || []; renderRequests(); cb && cb(null);
+        });
+      }
+      function loadFriends(cb) {
+        xhrJson('GET', '/api/friends', null, function (err, data) {
+          if (err) return cb && cb(err);
+          friends = data || []; renderFriends(); cb && cb(null);
+        });
+      }
+      function refreshFriends() { loadRequests(); loadFriends(); }
+
+      window.__vcRespondReq = function (requestId, action) {
+        xhrJson('POST', '/api/friends/respond', { requestId: requestId, action: action }, function (err) {
+          if (err) { $('addFriendMsg').innerHTML = escapeHtml(err.message); $('addFriendMsg').className = 'error'; return; }
+          refreshFriends();
+        });
+      };
+
+      window.__vcOpenFriend = function (userId) {
+        var found = null;
+        for (var i = 0; i < friends.length; i++) { if (friends[i].user && friends[i].user.id === userId) { found = friends[i].user; break; } }
+        if (!found) return;
+        activeFriend = found;
+        renderFriends();
+        hide('dmEmpty'); show('dmArea');
+        $('dmTitle').innerHTML = escapeHtml(activeFriend.username);
+        $('dmSub').innerHTML = 'Direct message with ' + escapeHtml(activeFriend.username);
+        $('dmError').innerHTML = '';
+        loadMessages();
+      };
 
       function renderMessages(list) {
-        if (!list || !list.length) {
-          messagesEl.innerHTML = '<div class="empty"><div class="big">#' + escapeHtml((state.channel && state.channel.name) || 'general') + '</div><div>No messages yet. Say hello.</div></div>';
-          return;
-        }
+        var box = $('messages');
+        if (!list || !list.length) { box.innerHTML = '<div class="empty" style="padding:20px;text-align:center;">No messages yet.</div>'; return; }
         var html = '';
         for (var i = 0; i < list.length; i++) {
-          html += messageHtml(list[i]);
+          var m = list[i];
+          var name = (m.fromUser && m.fromUser.username) || 'Unknown';
+          var img = (m.fromUser && m.fromUser.avatarUrl) || '';
+          html += '<div class="msg" data-msg-id="' + escapeHtml(m.id) + '">' +
+            '<img class="avatar" src="' + escapeHtml(img) + '" alt="" />' +
+            '<div class="msg-body"><div class="msg-top"><span class="name">' + escapeHtml(name) + '</span><span class="time">' + escapeHtml(formatTime(m.createdAt)) + '</span></div>' +
+            '<div class="content">' + escapeHtml(m.content || '') + '</div></div></div>';
         }
-        messagesEl.innerHTML = html;
-        messagesEl.scrollTop = messagesEl.scrollHeight;
-      }
-
-      function messageHtml(m) {
-        var name = (m.member && m.member.name) || 'Unknown';
-        var img = (m.member && m.member.imageUrl) || '';
-        var idAttr = m.id ? ' data-msg-id="' + escapeHtml(m.id) + '"' : '';
-        return '<div class="msg"' + idAttr + '>' +
-          '<img class="avatar" src="' + escapeHtml(img) + '" alt="" />' +
-          '<div class="msg-body">' +
-            '<div class="msg-top">' +
-              '<span class="name">' + escapeHtml(name) + '</span>' +
-              '<span class="time">' + escapeHtml(formatTime(m.createdAt)) + '</span>' +
-            '</div>' +
-            '<div class="content">' + escapeHtml(m.content || '') + '</div>' +
-          '</div>' +
-        '</div>';
-      }
-
-      function hasMessage(id) {
-        if (!id) return false;
-        var nodes = messagesEl.getElementsByTagName('div');
-        for (var i = 0; i < nodes.length; i++) {
-          if (nodes[i].getAttribute && nodes[i].getAttribute('data-msg-id') === id) return true;
-        }
-        return false;
+        box.innerHTML = html;
+        box.scrollTop = box.scrollHeight;
       }
 
       function appendMessage(m) {
-        if (m.id && hasMessage(m.id)) return;
-        if (messagesEl.firstChild && messagesEl.firstChild.className === 'empty') {
-          messagesEl.innerHTML = '';
+        var box = $('messages');
+        if (!m) return;
+        if (m.id) {
+          var nodes = box.getElementsByTagName('div');
+          for (var i = 0; i < nodes.length; i++) { if (nodes[i].getAttribute && nodes[i].getAttribute('data-msg-id') === m.id) return; }
         }
+        if (box.firstChild && box.firstChild.className && box.firstChild.className.indexOf('empty') !== -1) box.innerHTML = '';
         var wrap = document.createElement('div');
-        wrap.innerHTML = messageHtml(m);
+        var name = (m.fromUser && m.fromUser.username) || 'Unknown';
+        var img = (m.fromUser && m.fromUser.avatarUrl) || '';
+        wrap.innerHTML = '<div class="msg" data-msg-id="' + escapeHtml(m.id || '') + '">' +
+          '<img class="avatar" src="' + escapeHtml(img) + '" alt="" />' +
+          '<div class="msg-body"><div class="msg-top"><span class="name">' + escapeHtml(name) + '</span><span class="time">' + escapeHtml(formatTime(m.createdAt)) + '</span></div>' +
+          '<div class="content">' + escapeHtml(m.content || '') + '</div></div></div>';
         var node = wrap.firstChild;
-        if (node) {
-          messagesEl.appendChild(node);
-          messagesEl.scrollTop = messagesEl.scrollHeight;
-        }
+        if (node) { box.appendChild(node); box.scrollTop = box.scrollHeight; }
       }
 
-      function loadBootstrap(cb) {
-        xhrJson('GET', '/api/bootstrap', null, function (err, data) {
-          if (err) return cb(err);
-          state.profile = data.profile;
-          state.server = data.server;
-          state.channel = data.channel;
-          state.member = data.member;
-          state.ready = true;
-
-          document.getElementById('profileName').innerHTML = escapeHtml(data.profile.name);
-          document.getElementById('channelName').innerHTML = escapeHtml(data.channel.name);
-          document.getElementById('headerChannel').innerHTML = escapeHtml(data.channel.name);
-          document.getElementById('serverName').innerHTML = escapeHtml(data.server.name + ' / #' + data.channel.name);
-          input.placeholder = 'Message #' + data.channel.name;
-          document.title = '#' + data.channel.name + ' - VortexChat';
-          cb(null);
+      function loadMessages() {
+        if (!activeFriend) return;
+        xhrJson('GET', '/api/messages?userId=' + encodeURIComponent(activeFriend.id), null, function (err, data) {
+          if (err) { $('dmError').innerHTML = escapeHtml(err.message); return; }
+          renderMessages(data || []);
         });
       }
 
-      function loadMessages(cb) {
-        xhrJson('GET', '/api/messages?channelId=' + encodeURIComponent(state.channel.id), null, function (err, data) {
-          if (err) return cb(err);
-          renderMessages(data);
-          cb(null);
-        });
-      }
-
-      function sendMessage(content, cb) {
-        xhrJson('POST', '/api/messages', {
-          channelId: state.channel.id,
-          memberId: state.member.id,
-          content: content
-        }, cb);
-      }
-
-      var socket = null;
-      function connectSocket() {
-        if (typeof io === 'undefined') {
-          setStatus('Realtime unavailable', 'bad');
-          return;
-        }
-        try {
-          socket = io({ transports: ['polling'], upgrade: false, timeout: 10000 });
-        } catch (e) {
-          setStatus('Realtime unavailable', 'bad');
-          return;
-        }
-        socket.on('connect', function () {
-          setStatus('Connected', 'ok');
-          if (state.channel) socket.emit('channel:join', state.channel.id);
-        });
-        socket.on('disconnect', function () { setStatus('Disconnected', 'bad'); });
-        socket.on('connect_error', function () { setStatus('Connection error', 'bad'); });
-        socket.on('message:new', function (msg) {
-          if (!state.channel || !msg || msg.channelId !== state.channel.id) return;
-          appendMessage(msg);
-        });
-      }
-
-      form.onsubmit = function (e) {
-        if (e && e.preventDefault) e.preventDefault();
-        setError('');
-        var content = input.value;
+      function sendMessage() {
+        if (!activeFriend) return;
+        var content = $('messageInput').value;
         if (content) content = content.replace(/^\s+|\s+$/g, '');
-        if (!content || !state.ready) return false;
-        sendBtn.disabled = true;
-        sendMessage(content, function (err, msg) {
-          sendBtn.disabled = false;
-          if (err) {
-            setError(err.message || 'Something went wrong');
-            return;
-          }
-          input.value = '';
-          if (msg) appendMessage(msg);
-          input.focus();
+        if (!content) return;
+        $('sendBtn').disabled = true;
+        xhrJson('POST', '/api/messages', { toUserId: activeFriend.id, content: content }, function (err, msg) {
+          $('sendBtn').disabled = false;
+          if (err) { $('dmError').innerHTML = escapeHtml(err.message); return; }
+          $('messageInput').value = '';
+          appendMessage(msg);
+          $('messageInput').focus();
         });
-        return false;
-      };
+      }
 
-      function init() {
-        setStatus('Connecting...', '');
-        connectSocket();
-        loadBootstrap(function (err) {
-          if (err) {
-            setStatus('Setup needed', 'bad');
-            setError(err.message || 'Failed to initialize');
-            messagesEl.innerHTML = '<div class="empty"><div class="big">Setup required</div><div>Check your <code>DATABASE_URL</code> in <code>.env</code> and run <code>npm run db:push</code> (or apply <code>schema.sql</code>).</div></div>';
-            return;
+      function connectSocket() {
+        if (typeof io === 'undefined') return;
+        try { socket = io({ transports: ['polling'], upgrade: false, timeout: 10000 }); } catch (e) { return; }
+        socket.on('friends:changed', function () { refreshFriends(); });
+        socket.on('dm:new', function (msg) {
+          if (!msg) return;
+          if (activeFriend && (msg.fromUserId === activeFriend.id || msg.toUserId === activeFriend.id)) appendMessage(msg);
+        });
+        socket.on('call:incoming', function (payload) { onCallIncoming(payload); });
+        socket.on('call:outgoing', function (payload) { onCallOutgoing(payload); });
+        socket.on('call:updated', function (payload) { onCallUpdated(payload); });
+        socket.on('call:signal', function (data) { onCallSignal(data); });
+      }
+
+      function rtcSupported() { return !!(window.RTCPeerConnection || window.webkitRTCPeerConnection || window.mozRTCPeerConnection); }
+      function getUserMediaFn(constraints, ok, fail) {
+        var nav = navigator || {};
+        var gum = nav.getUserMedia || nav.webkitGetUserMedia || nav.mozGetUserMedia || nav.msGetUserMedia;
+        if (gum) { try { gum.call(nav, constraints, ok, fail); } catch (e) { fail(e); } return; }
+        if (nav.mediaDevices && nav.mediaDevices.getUserMedia) {
+          try { nav.mediaDevices.getUserMedia(constraints).then(ok).catch(fail); } catch (e) { fail(e); } return;
+        }
+        fail(new Error('getUserMedia not supported on this browser.'));
+      }
+      function createPC() {
+        var Ctor = window.RTCPeerConnection || window.webkitRTCPeerConnection || window.mozRTCPeerConnection;
+        if (!Ctor) return null;
+        var config = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+        try { return new Ctor(config); } catch (e) { try { return new Ctor(null); } catch (e2) { return null; } }
+      }
+      function showCallBox() { show('callBox'); }
+      function hideCallBox() { hide('callBox'); $('callActions').innerHTML = ''; $('callSub').innerHTML = ''; $('callNote').innerHTML = ''; hide('videoWrap'); }
+      function setCallUI(title, sub, actionsHtml, note) {
+        $('callTitle').innerHTML = escapeHtml(title);
+        $('callSub').innerHTML = escapeHtml(sub || '');
+        $('callActions').innerHTML = actionsHtml || '';
+        $('callNote').innerHTML = note ? escapeHtml(note) : '';
+        showCallBox();
+      }
+      function cleanupMedia() {
+        if (localStream) {
+          try { var tracks = localStream.getTracks ? localStream.getTracks() : []; for (var i = 0; i < tracks.length; i++) { try { tracks[i].stop(); } catch (e) {} } } catch (e) {}
+        }
+        localStream = null;
+        if ($('localVideo')) { $('localVideo').srcObject = null; $('localVideo').src = ''; }
+        if ($('remoteVideo')) { $('remoteVideo').srcObject = null; $('remoteVideo').src = ''; }
+        if (pc) { try { pc.onicecandidate = null; pc.onaddstream = null; pc.ontrack = null; pc.close(); } catch (e) {} }
+        pc = null; pendingIce = []; hide('videoWrap');
+      }
+
+      function onCallIncoming(payload) {
+        activeCall = payload; activeCall.direction = 'incoming';
+        setCallUI('Incoming ' + payload.type + ' call', 'From ' + ((payload.fromUser && payload.fromUser.username) || 'Unknown'),
+          '<button class="btn small" type="button" onclick="window.__vcAcceptCall()">Accept</button> ' +
+          '<button class="btn danger small" type="button" onclick="window.__vcDeclineCall()">Decline</button>',
+          'Voice/video uses WebRTC and may not work on older Android browsers.');
+      }
+      function onCallOutgoing(payload) {
+        activeCall = payload; activeCall.direction = 'outgoing';
+        setCallUI('Calling...', payload.type + ' call to ' + ((payload.toUser && payload.toUser.username) || 'friend'),
+          '<button class="btn danger small" type="button" onclick="window.__vcEndCall()">Cancel</button>', 'Waiting for answer...');
+      }
+      function onCallUpdated(payload) {
+        if (!payload) return;
+        var prev = activeCall || {};
+        activeCall = payload;
+        activeCall.direction = prev.direction || (payload.fromUserId === me.id ? 'outgoing' : 'incoming');
+        if (payload.status === 'declined') { setCallUI('Call declined', '', '<button class="btn secondary small" type="button" onclick="window.__vcDismissCall()">Close</button>', ''); cleanupMedia(); return; }
+        if (payload.status === 'missed' || payload.status === 'ended') { setCallUI('Call ended', '', '<button class="btn secondary small" type="button" onclick="window.__vcDismissCall()">Close</button>', ''); cleanupMedia(); return; }
+        if (payload.status === 'active') { setCallUI('Call active', payload.type + ' call', '<button class="btn danger small" type="button" onclick="window.__vcEndCall()">End call</button>', ''); startWebRtcIfNeeded(); }
+      }
+
+      window.__vcAcceptCall = function () { if (!activeCall) return; xhrJson('POST', '/api/calls/respond', { callId: activeCall.id, action: 'accept' }, function (err) { if (err) $('callNote').innerHTML = escapeHtml(err.message); }); };
+      window.__vcDeclineCall = function () { if (!activeCall) return; xhrJson('POST', '/api/calls/respond', { callId: activeCall.id, action: 'decline' }, function (err) { if (err) $('callNote').innerHTML = escapeHtml(err.message); }); };
+      window.__vcEndCall = function () { if (!activeCall) return; xhrJson('POST', '/api/calls/end', { callId: activeCall.id }, function (err) { if (err) $('callNote').innerHTML = escapeHtml(err.message); cleanupMedia(); }); };
+      window.__vcDismissCall = function () { activeCall = null; hideCallBox(); cleanupMedia(); };
+
+      function startCall(type) {
+        if (!activeFriend) { $('dmError').innerHTML = 'Select a friend first.'; return; }
+        $('dmError').innerHTML = '';
+        xhrJson('POST', '/api/calls/start', { toUserId: activeFriend.id, type: type }, function (err, payload) {
+          if (err) { $('dmError').innerHTML = escapeHtml(err.message); return; }
+          onCallOutgoing(payload);
+        });
+      }
+
+      function sendSignal(toUserId, kind, payload) {
+        if (!socket || !activeCall) return;
+        socket.emit('call:signal', { callId: activeCall.id, toUserId: toUserId, kind: kind, payload: payload });
+      }
+
+      function startWebRtcIfNeeded() {
+        if (!activeCall || activeCall.status !== 'active') return;
+        if (pc || localStream) return;
+        if (!rtcSupported()) { $('callNote').innerHTML = 'WebRTC is not supported on this browser. Call is recorded, but live media cannot start here.'; return; }
+        var isCaller = activeCall.fromUserId === me.id;
+        var otherId = isCaller ? activeCall.toUserId : activeCall.fromUserId;
+        var constraints = { audio: true, video: activeCall.type === 'video' };
+        getUserMediaFn(constraints, function (stream) {
+          localStream = stream;
+          var lv = $('localVideo');
+          if (lv) { if (typeof lv.srcObject !== 'undefined') lv.srcObject = stream; else if (window.URL && window.URL.createObjectURL) lv.src = window.URL.createObjectURL(stream); }
+          if (activeCall.type === 'video') show('videoWrap'); else hide('videoWrap');
+          pc = createPC();
+          if (!pc) { $('callNote').innerHTML = 'Could not create RTCPeerConnection on this browser.'; return; }
+          if (pc.addStream) { pc.addStream(stream); }
+          else if (pc.addTrack) { var tracks = stream.getTracks ? stream.getTracks() : []; for (var i = 0; i < tracks.length; i++) pc.addTrack(tracks[i], stream); }
+          pc.onicecandidate = function (evt) { if (evt && evt.candidate) sendSignal(otherId, 'ice', evt.candidate); };
+          function onRemote(stream2) {
+            var rv = $('remoteVideo'); if (!rv) return;
+            if (typeof rv.srcObject !== 'undefined') rv.srcObject = stream2;
+            else if (window.URL && window.URL.createObjectURL) rv.src = window.URL.createObjectURL(stream2);
+            if (activeCall.type === 'video') show('videoWrap');
           }
-          if (socket) socket.emit('channel:join', state.channel.id);
-          loadMessages(function (err2) {
-            if (err2) {
-              setStatus('Error', 'bad');
-              setError(err2.message || 'Failed to load messages');
-              return;
+          pc.onaddstream = function (evt) { if (evt && evt.stream) onRemote(evt.stream); };
+          pc.ontrack = function (evt) { if (evt && evt.streams && evt.streams[0]) onRemote(evt.streams[0]); else if (evt && evt.stream) onRemote(evt.stream); };
+
+          if (isCaller) {
+            pc.createOffer(function (offer) {
+              pc.setLocalDescription(offer, function () { sendSignal(otherId, 'offer', offer); }, function () { $('callNote').innerHTML = 'Failed to set local offer.'; });
+            }, function () { $('callNote').innerHTML = 'Failed to create offer.'; });
+          } else {
+            flushPendingIce();
+            if (window.__vcPendingOffer) {
+              var offer = window.__vcPendingOffer; window.__vcPendingOffer = null;
+              handleOffer(offer, otherId);
             }
-            setStatus('Connected', 'ok');
-            input.focus();
-          });
+          }
+        }, function (err) {
+          $('callNote').innerHTML = 'Could not access microphone/camera: ' + ((err && (err.message || err.name)) || 'error');
         });
       }
 
-      if (window.addEventListener) {
-        window.addEventListener('load', init);
-      } else {
-        window.onload = init;
+      function flushPendingIce() {
+        if (!pc || !pc.remoteDescription || !pc.remoteDescription.type) return;
+        for (var i = 0; i < pendingIce.length; i++) {
+          try { var C = window.RTCIceCandidate || window.webkitRTCIceCandidate; if (C) pc.addIceCandidate(new C(pendingIce[i])); } catch (e) {}
+        }
+        pendingIce = [];
       }
+
+      function handleOffer(offer, otherId) {
+        if (!pc) { window.__vcPendingOffer = offer; return; }
+        var SD = window.RTCSessionDescription || window.webkitRTCSessionDescription;
+        pc.setRemoteDescription(new SD(offer), function () {
+          flushPendingIce();
+          pc.createAnswer(function (answer) {
+            pc.setLocalDescription(answer, function () { sendSignal(otherId, 'answer', answer); }, function () {});
+          }, function () {});
+        }, function () {});
+      }
+
+      function onCallSignal(data) {
+        if (!data || !activeCall || data.callId !== activeCall.id) return;
+        if (!pc && activeCall.status === 'active') startWebRtcIfNeeded();
+        var otherId = data.fromUserId;
+        if (data.kind === 'offer' && data.payload) {
+          if (!pc) { window.__vcPendingOffer = data.payload; return; }
+          handleOffer(data.payload, otherId);
+        } else if (data.kind === 'answer' && data.payload) {
+          if (!pc) return;
+          var SD = window.RTCSessionDescription || window.webkitRTCSessionDescription;
+          pc.setRemoteDescription(new SD(data.payload), function () { flushPendingIce(); }, function () {});
+        } else if (data.kind === 'ice' && data.payload) {
+          if (pc && pc.remoteDescription && pc.remoteDescription.type) {
+            try { var C = window.RTCIceCandidate || window.webkitRTCIceCandidate; if (C) pc.addIceCandidate(new C(data.payload)); } catch (e) {}
+          } else {
+            pendingIce.push(data.payload);
+          }
+        }
+      }
+
+      $('showLoginBtn').onclick = function () { hide('signupBox'); show('loginBox'); $('loginError').innerHTML = ''; };
+      $('showSignupBtn').onclick = function () { hide('loginBox'); show('signupBox'); $('signupError').innerHTML = ''; };
+      $('signupBtn').onclick = function () {
+        var username = $('signupUsername').value.replace(/^\s+|\s+$/g, '');
+        var password = $('signupPassword').value || '';
+        $('signupError').innerHTML = ''; $('signupBtn').disabled = true;
+        xhrJson('POST', '/api/auth/signup', { username: username, password: password }, function (err, data) {
+          $('signupBtn').disabled = false;
+          if (err) { $('signupError').innerHTML = escapeHtml(err.message); return; }
+          me = data.user; showApp(); afterLogin();
+        });
+      };
+      $('loginBtn').onclick = function () {
+        var username = $('loginUsername').value.replace(/^\s+|\s+$/g, '');
+        var password = $('loginPassword').value || '';
+        $('loginError').innerHTML = ''; $('loginBtn').disabled = true;
+        xhrJson('POST', '/api/auth/login', { username: username, password: password }, function (err, data) {
+          $('loginBtn').disabled = false;
+          if (err) { $('loginError').innerHTML = escapeHtml(err.message); return; }
+          me = data.user; showApp(); afterLogin();
+        });
+      };
+      $('logoutBtn').onclick = function () {
+        xhrJson('POST', '/api/auth/logout', {}, function () {
+          me = null; activeFriend = null; friends = []; requests = []; cleanupMedia(); activeCall = null;
+          showAuth(); hide('loginBox'); show('signupBox');
+        });
+      };
+      $('addFriendBtn').onclick = function () {
+        var name = $('friendNameInput').value.replace(/^\s+|\s+$/g, '');
+        $('addFriendMsg').innerHTML = ''; $('addFriendMsg').className = 'error';
+        if (!name) { $('addFriendMsg').innerHTML = 'Type a username.'; return; }
+        $('addFriendBtn').disabled = true;
+        xhrJson('POST', '/api/friends/request', { username: name }, function (err, data) {
+          $('addFriendBtn').disabled = false;
+          if (err) { $('addFriendMsg').innerHTML = escapeHtml(err.message); $('addFriendMsg').className = 'error'; return; }
+          $('friendNameInput').value = '';
+          $('addFriendMsg').className = 'ok';
+          $('addFriendMsg').innerHTML = (data && data.accepted) ? 'You are now friends!' : 'Friend request sent.';
+          refreshFriends();
+        });
+      };
+      $('sendBtn').onclick = function () { sendMessage(); };
+      $('messageInput').onkeydown = function (e) {
+        e = e || window.event;
+        if (e.keyCode === 13) { sendMessage(); if (e.preventDefault) e.preventDefault(); return false; }
+      };
+      $('voiceCallBtn').onclick = function () { startCall('voice'); };
+      $('videoCallBtn').onclick = function () { startCall('video'); };
+
+      function afterLogin() { connectSocket(); refreshFriends(); }
+      function init() {
+        xhrJson('GET', '/api/me', null, function (err, data) {
+          if (err || !data || !data.user) { showAuth(); return; }
+          me = data.user; showApp(); afterLogin();
+        });
+      }
+      if (window.addEventListener) window.addEventListener('load', init);
+      else window.onload = init;
     })();
   </script>
 </body>
