@@ -12,7 +12,10 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server);
+const io = new Server(server, {
+  transports: ["polling", "websocket"],
+  allowEIO3: true,
+});
 const prisma = new PrismaClient();
 
 const PORT = process.env.PORT || 3000;
