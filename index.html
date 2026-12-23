@@ -180,6 +180,7 @@
                 <div class="call-title" id="callTitle">Call</div>
                 <div class="call-sub" id="callSub"></div>
                 <div class="call-actions" id="callActions"></div>
+                <audio id="remoteAudio" autoplay></audio>
                 <div id="videoWrap" class="video-wrap hidden">
                   <div class="video-panel"><div class="video-label">You</div><video id="localVideo" autoplay playsinline muted></video></div>
                   <div class="video-panel"><div class="video-label">Friend</div><video id="remoteVideo" autoplay playsinline></video></div>
@@ -426,6 +427,7 @@
         localStream = null;
         if ($('localVideo')) { $('localVideo').srcObject = null; $('localVideo').src = ''; }
         if ($('remoteVideo')) { $('remoteVideo').srcObject = null; $('remoteVideo').src = ''; }
+        if ($('remoteAudio')) { $('remoteAudio').srcObject = null; $('remoteAudio').src = ''; }
         if (pc) { try { pc.onicecandidate = null; pc.onaddstream = null; pc.ontrack = null; pc.close(); } catch (e) {} }
         pc = null; pendingIce = []; hide('videoWrap');
       }
@@ -489,9 +491,18 @@
           else if (pc.addTrack) { var tracks = stream.getTracks ? stream.getTracks() : []; for (var i = 0; i < tracks.length; i++) pc.addTrack(tracks[i], stream); }
           pc.onicecandidate = function (evt) { if (evt && evt.candidate) sendSignal(otherId, 'ice', evt.candidate); };
           function onRemote(stream2) {
-            var rv = $('remoteVideo'); if (!rv) return;
-            if (typeof rv.srcObject !== 'undefined') rv.srcObject = stream2;
-            else if (window.URL && window.URL.createObjectURL) rv.src = window.URL.createObjectURL(stream2);
+            var rv = $('remoteVideo');
+            var ra = $('remoteAudio');
+            if (rv) {
+              if (typeof rv.srcObject !== 'undefined') rv.srcObject = stream2;
+              else if (window.URL && window.URL.createObjectURL) rv.src = window.URL.createObjectURL(stream2);
+              try { var p = rv.play && rv.play(); if (p && p.catch) p.catch(function(){}); } catch (e) {}
+            }
+            if (ra) {
+              if (typeof ra.srcObject !== 'undefined') ra.srcObject = stream2;
+              else if (window.URL && window.URL.createObjectURL) ra.src = window.URL.createObjectURL(stream2);
+              try { var p2 = ra.play && ra.play(); if (p2 && p2.catch) p2.catch(function(){}); } catch (e) {}
+            }
             if (activeCall.type === 'video') show('videoWrap');
           }
           pc.onaddstream = function (evt) { if (evt && evt.stream) onRemote(evt.stream); };
